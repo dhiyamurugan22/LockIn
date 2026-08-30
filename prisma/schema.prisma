@@ -20,6 +20,7 @@ model User {
   progress      Progress?
   accounts      Account[]
   sessions      Session[]
+  courses       Course[]
 }
 
 model Account {
@@ -75,4 +76,26 @@ model Progress {
   algorithmPassed Boolean @default(false)
   currentStage    String  @default("onboarding")
   teachingStyle   String  @default("Moderate")
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  difficulty  String   @default("Beginner")
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  modules     Module[]
+  createdAt   DateTime @default(now())
+}
+
+model Module {
+  id        String   @id @default(cuid())
+  title     String
+  summary   String
+  content   String?  // Lazy loaded later
+  order     Int
+  completed Boolean  @default(false)
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 }
