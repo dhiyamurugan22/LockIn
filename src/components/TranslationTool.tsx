@@ -8,14 +8,26 @@ const TranslationTool = () => {
   const [translatedText, setTranslatedText] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
-  // Simulated translation function
-  const handleTranslate = () => {
+  const handleTranslate = async () => {
     if (!selectedText.trim()) return;
     
-    // In a real app, you would call an API like Google Translate or Gemini here.
-    setTimeout(() => {
-      setTranslatedText(`(Mock Translation in ${targetLang}): ${selectedText}`);
-    }, 500);
+    setTranslatedText("Translating...");
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: selectedText, targetLang })
+      });
+      const data = await res.json();
+      
+      if (res.ok) {
+        setTranslatedText(data.translatedText);
+      } else {
+        setTranslatedText("Error during translation.");
+      }
+    } catch (e) {
+      setTranslatedText("Error connecting to translation service.");
+    }
   };
 
   return (

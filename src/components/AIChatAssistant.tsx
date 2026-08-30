@@ -9,18 +9,29 @@ const AIChatAssistant = () => {
   const [input, setInput] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!input.trim()) return;
     
-    // Add user message
     const newMessages = [...messages, { role: "user", content: input }];
     setMessages(newMessages);
     setInput("");
 
-    // Simulate AI response (Mocked for now)
-    setTimeout(() => {
-      setMessages([...newMessages, { role: "ai", content: "That's a great question! Based on your learning background, here is an explanation..." }]);
-    }, 1000);
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: input })
+      });
+      const data = await res.json();
+      
+      if (res.ok) {
+        setMessages([...newMessages, { role: "ai", content: data.text }]);
+      } else {
+        setMessages([...newMessages, { role: "ai", content: "Sorry, I encountered an error. Please try again." }]);
+      }
+    } catch (e) {
+      setMessages([...newMessages, { role: "ai", content: "Error connecting to AI service." }]);
+    }
   };
 
   return (
