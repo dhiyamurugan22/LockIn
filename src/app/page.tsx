@@ -36,7 +36,7 @@ export default function Home() {
     <div className="min-h-screen theme-bg transition-colors duration-200 p-4 font-[family-name:var(--font-outfit)]">
       {/* Header with Gamification Streak */}
       <header className="max-w-6xl mx-auto flex justify-between items-center py-4 mb-8">
-        <h1 className="text-3xl font-extrabold theme-text tracking-tight">AdaptiveLearn</h1>
+        <h1 className="text-3xl font-extrabold theme-text tracking-tight">LockIn</h1>
         <div className="flex items-center space-x-4">
           <TemplateSwitcher />
           <div className="flex items-center space-x-2 theme-card px-4 py-2 shadow-sm">

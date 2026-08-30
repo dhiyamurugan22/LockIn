@@ -10,7 +10,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "AdaptiveLearn Platform",
+  title: "LockIn",
   description: "Personalized programming learning environment",
 };
 

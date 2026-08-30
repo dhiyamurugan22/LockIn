@@ -30,14 +30,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute("data-theme", newTheme);
   };
 
-  if (!mounted) {
-    // Prevent hydration mismatch by returning a hidden skeleton or nothing on first render
-    return <div style={{ visibility: "hidden" }}>{children}</div>;
-  }
-
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>
-      {children}
+      <div style={{ visibility: mounted ? "visible" : "hidden", display: 'contents' }}>
+        {children}
+      </div>
     </ThemeContext.Provider>
   );
 }

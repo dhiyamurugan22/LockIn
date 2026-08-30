@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-
+import React, { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
 interface Note {
   id: string;
   title: string;
@@ -10,27 +10,60 @@ interface Note {
 }
 
 const PersonalNotepad = () => {
-  const [notes, setNotes] = useState<Note[]>([]);
+  const { data: session } = useSession();
+  const [notes, setNotes] = useState<any[]>([]);
+  const [currentNote, setCurrentNote] = useState({ id: "", title: "", content: "", category: "General" });
   const [isOpen, setIsOpen] = useState(false);
-  const [currentNote, setCurrentNote] = useState<Partial<Note>>({ title: "", content: "", category: "General" });
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSave = () => {
-    if (!currentNote.title || !currentNote.content) return;
-
-    if (currentNote.id) {
-      setNotes(notes.map(n => n.id === currentNote.id ? currentNote as Note : n));
-    } else {
-      setNotes([...notes, { ...currentNote, id: Date.now().toString() } as Note]);
+  useEffect(() => {
+    if (isOpen && session) {
+      fetchNotes();
     }
-    setCurrentNote({ title: "", content: "", category: "General" });
+  }, [isOpen, session]);
+
+  const fetchNotes = async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/notes");
+      if (res.ok) setNotes(await res.json());
+    } catch (e) {
+      console.error(e);
+    }
+    setIsLoading(false);
   };
 
-  const handleEdit = (note: Note) => {
-    setCurrentNote(note);
+  const handleSave = async () => {
+    if (!currentNote.title || !currentNote.content) return;
+    
+    try {
+      if (currentNote.id) {
+        await fetch("/api/notes", {
+          method: "PUT",
+          body: JSON.stringify(currentNote),
+        });
+      } else {
+        await fetch("/api/notes", {
+          method: "POST",
+          body: JSON.stringify(currentNote),
+        });
+      }
+      setCurrentNote({ id: "", title: "", content: "", category: "General" });
+      fetchNotes();
+    } catch (e) {
+      console.error(e);
+    }
   };
 
-  const handleDelete = (id: string) => {
-    setNotes(notes.filter(n => n.id !== id));
+  const handleEdit = (note: any) => setCurrentNote(note);
+
+  const handleDelete = async (id: string) => {
+    try {
+      await fetch(`/api/notes?id=${id}`, { method: "DELETE" });
+      fetchNotes();
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   return (
