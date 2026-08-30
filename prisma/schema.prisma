@@ -21,6 +21,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   courses       Course[]
+  practiceQuestions PracticeQuestion[]
 }
 
 model Account {
@@ -98,4 +99,17 @@ model Module {
   completed Boolean  @default(false)
   courseId  String
   course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model PracticeQuestion {
+  id            String   @id @default(cuid())
+  question      String
+  options       String   // Stored as JSON string array
+  correctAnswer String
+  explanation   String
+  difficulty    String   @default("Medium")
+  courseSubject String   @default("General")
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
 }
